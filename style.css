@@ -1,0 +1,136 @@
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f4f4;
+  color: #222;
+}
+
+header {
+  background-color: #2c6e8f;
+  color: #fff;
+  text-align: center;
+  padding: 20px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.container {
+  max-width: 700px;
+  margin: 30px auto;
+  padding: 0 15px;
+}
+
+.card {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+  color: #2c6e8f;
+}
+
+label {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.error-msg {
+  color: red;
+  font-size: 0.8rem;
+  min-height: 16px;
+}
+
+button {
+  margin-top: 16px;
+  width: 100%;
+  padding: 10px;
+  background-color: #2c6e8f;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #245a75;
+}
+
+.counter {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+
+.counter span {
+  font-size: 1.3rem;
+  font-weight: bold;
+  display: block;
+}
+
+.status-msg {
+  text-align: center;
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+.status-msg.ok { color: green; }
+.status-msg.fail { color: red; }
+
+.placeholder {
+  color: #888;
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.bill {
+  border: 1px dashed #ccc;
+  padding: 15px;
+}
+
+.bill h3 {
+  margin: 0 0 4px;
+  color: #2c6e8f;
+}
+
+.bill .sub {
+  font-size: 0.8rem;
+  color: #777;
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+}
+
+.row.total {
+  border-top: 2px solid #2c6e8f;
+  border-bottom: none;
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: bold;
+  font-size: 1rem;
+}

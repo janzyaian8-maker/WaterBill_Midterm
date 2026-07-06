@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Billing Statement System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Water Billing Statement System</h1>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Customer Details</h2>
+
+    <label for="customerName">Customer Name</label>
+    <input type="text" id="customerName" >
+    <div class="error-msg" id="err-name"></div>
+
+    <label for="consumption">Water Consumption (cubic meters)</label>
+    <input type="number" id="consumption" >
+    <div class="error-msg" id="err-consumption"></div>
+
+    <label for="customerType">Customer Type</label>
+    <select id="customerType">
+      <option value="Regular">Regular</option>
+      <option value="Senior Citizen">Senior Citizen</option>
+      <option value="Solo Parent">Solo Parent</option>
+    </select>
+
+    <button id="generateBtn" onclick="generateBill()">Generate Bill</button>
+
+    <div class="counter">
+      Transactions Processed
+      <span id="txnCount">0</span>
+    </div>
+
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+
+  <div class="card">
+    <h2>Billing Statement</h2>
+    <div id="statementArea">
+      <div class="placeholder" id="placeholderText">
+        No bill generated yet. Fill in the form and click "Generate Bill".
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxtf1aAL7uvotdaY0ZYHIf-AmrmdiqoI1mc6gXx30mUZp29WOpYBR7pOH92-aKnMeJ/exec";
+
+  let transactionCount = 0;
+
+  function getRate(consumption) {
+    
+    if (consumption >= 1 && consumption <= 20) {
+      return 25.00;
+    } else if (consumption >= 21 && consumption <= 40) {
+      return 35.00;
+    } else if (consumption >= 41 && consumption <= 60) {
+      return 45.00;
+    } else if (consumption > 60) {
+      return 60.00;
+    } else {
+      return 0;
+    }
+  }
+
+  function getDiscountRate(customerType) {
+    
+    let discountRate = 0;
+    switch (customerType) {
+      case "Senior Citizen":
+        discountRate = 0.25;
+        break;
+      case "Solo Parent":
+        discountRate = 0.15;
+        break;
+      case "Regular":
+        discountRate = 0;
+        break;
+      default:
+        discountRate = 0;
+    }
+    return discountRate;
+  }
+
+  function validateInputs(name, consumptionRaw) {
+    let isValid = true;
+    document.getElementById("err-name").textContent = "";
+    document.getElementById("err-consumption").textContent = "";
+
+    if (name.trim() === "") {
+      document.getElementById("err-name").textContent = "Customer name is required.";
+      isValid = false;
+    }
+
+    if (consumptionRaw === "" || isNaN(consumptionRaw)) {
+      document.getElementById("err-consumption").textContent = "Enter a valid number.";
+      isValid = false;
+    } else if (Number(consumptionRaw) <= 0) {
+      document.getElementById("err-consumption").textContent = "Consumption must be greater than 0.";
+      isValid = false;
+    }
+
+    return isValid;
+  }
+
+  function generateBill() {
+    const name = document.getElementById("customerName").value;
+    const consumptionRaw = document.getElementById("consumption").value;
+    const customerType = document.getElementById("customerType").value;
+    const statusMsg = document.getElementById("statusMsg");
+    statusMsg.textContent = "";
+    statusMsg.className = "status-msg";
+
+    if (!validateInputs(name, consumptionRaw)) {
+      return; 
+    }
+
+    const consumption = Number(consumptionRaw);
+    const rate = getRate(consumption);
+    const totalAmount = consumption * rate;
+    const discountRate = getDiscountRate(customerType);
+    const discountAmount = totalAmount * discountRate;
+    const amountDue = totalAmount - discountAmount;
+
+   
+    let unitsChecked = 0;
+    for (let i = 1; i <= consumption; i++) {
+      unitsChecked++;
+    }
+
+    renderStatement({
+      name, consumption, customerType, rate, totalAmount, discountRate, discountAmount, amountDue
+    });
+
+    transactionCount++;
+    document.getElementById("txnCount").textContent = transactionCount;
+
+    sendToGoogleSheet({
+      customerName: name,
+      consumption: consumption,
+      customerType: customerType,
+      rate: rate.toFixed(2),
+      totalAmount: totalAmount.toFixed(2),
+      discount: discountAmount.toFixed(2),
+      amountDue: amountDue.toFixed(2)
+    });
+
+   
+    document.getElementById("customerName").value = "";
+    document.getElementById("consumption").value = "";
+    document.getElementById("customerType").value = "Regular";
+  }
+
+  function renderStatement(bill) {
+    const area = document.getElementById("statementArea");
+    const now = new Date();
+
+    area.innerHTML = `
+      <div class="bill">
+        <h3>${bill.name}</h3>
+        <div class="sub">${now.toLocaleString()} &middot; ${bill.customerType}</div>
+
+        <div class="row"><span>Water Consumption</span><span>${bill.consumption} cu.m</span></div>
+        <div class="row"><span>Rate per cu.m</span><span>₱${bill.rate.toFixed(2)}</span></div>
+        <div class="row"><span>Total Amount</span><span>₱${bill.totalAmount.toFixed(2)}</span></div>
+        <div class="row"><span>Discount (${(bill.discountRate*100).toFixed(0)}%)</span><span>-₱${bill.discountAmount.toFixed(2)}</span></div>
+        <div class="row total"><span>Amount Due</span><span>₱${bill.amountDue.toFixed(2)}</span></div>
+      </div>
+    `;
+  }
+
+  function sendToGoogleSheet(payload) {
+    const statusMsg = document.getElementById("statusMsg");
+
+    if (SCRIPT_URL === "PASTE_YOUR_WEB_APP_URL_HERE") {
+      statusMsg.textContent = "Not recorded: Apps Script URL not set yet.";
+      statusMsg.classList.add("fail");
+      return;
+    }
+
+    const formData = new URLSearchParams();
+    for (const key in payload) {
+      formData.append(key, payload[key]);
+    }
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: formData
+    })
+    .then(() => {
+      statusMsg.textContent = "Success";
+      statusMsg.classList.add("ok");
+    })
+    .catch(() => {
+      statusMsg.textContent = "Could not reach Google Sheet.";
+      statusMsg.classList.add("fail");
+    });
+  }
+</script>
+
+</body>
+</html>
